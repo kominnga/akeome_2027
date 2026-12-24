@@ -249,3 +249,29 @@ canvas { -webkit-user-select: none; user-select: none; }
 }
 /* 雪を山の形にぴったり合わせる */
 .snow { left: 9%; width: 82%; height: 100%; clip-path: polygon(50% 0, 57% 35%, 54% 29%, 51.5% 38%, 48% 28%, 44% 39%); }
+
+/* はがきページには富士山を表示しない */
+.fuji { display: none; }
+
+/* どの画面でも挨拶文が太陽の中に収まるように、太陽の直径を基準にする */
+.poster { container-type: size; --d: min(78cqw, 54cqh); --top: 13cqh; }
+.sun { width: var(--d); left: calc(50% - var(--d) / 2); top: var(--top); }
+.main-copy { top: calc(var(--top) + var(--d) * .07); }
+.top-mark { font-size: calc(var(--d) * .042); }
+.year { margin-top: calc(var(--d) * .01); font-size: calc(var(--d) * .2); }
+h1 { margin-top: calc(var(--d) * .02); font-size: calc(var(--d) * .085); line-height: 1.4; }
+.wish { margin-top: calc(var(--d) * .02); font-size: calc(var(--d) * .038); line-height: 1.9; }
+.seal { top: calc(100% + var(--d) * .14); right: 11%; }
+.vertical-copy { top: calc(var(--top) + var(--d) + 3cqh); left: 6%; }
+/* 小さな文字を濃く */
+.masthead, .bottom-line { color: #3f4f47; font-size: clamp(10px, 2.6cqw, 13px); }
+.vertical-copy span:last-child { color: #6e5830; }
+/* ボタンと番号欄が文字に重ならない位置に */
+#celebrate { top: auto; bottom: 21%; right: 12px; }
+.code-bar { bottom: 13%; }
+/* 縦書きが梅に隠れないようにする */
+.vertical-copy { top: calc(var(--top) + var(--d) + 1cqh); }
+.vertical-copy span:last-child { margin-top: 0; }
+.code-bar { bottom: 14.5%; }
+#celebrate { bottom: 23%; }
+.vertical-copy { flex-direction: column; gap: 8px; } /* 2列に並べる */

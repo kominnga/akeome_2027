@@ -58,6 +58,9 @@ function animate() {
     }
     ctx.restore();
   }
+  ctx.globalAlpha = 0.75;
+  petals(ctx, width, height, performance.now() / 1000, 0, 14, 6);
+  ctx.globalAlpha = 1;
   requestAnimationFrame(animate);
 }
 animate();
@@ -72,6 +75,21 @@ window.addEventListener("pointerdown", event => {
 
 
 /* ===== 初日の出フライト:海 → 山 → 日の出 → 動物フィナーレ(カットなしの一続き) ===== */
+function petals(c, w, h, time, from, to, scale) {
+  const rnd = (i, k) => (((Math.sin(i * k) * 43758.5) % 1) + 1) % 1;
+  for (let i = from; i < to; i++) {
+    const near = 0.5 + rnd(i, 5.17);
+    const x = (rnd(i, 12.99) * w + time * 28 * near + Math.sin(time * 1.3 + i) * 24) % (w + 40) - 20;
+    const y = (rnd(i, 78.23) * h + time * 36 * near) % (h + 40) - 20;
+    const r = scale * near;
+    c.save(); c.translate(x, y); c.rotate(time + i); c.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(time * 2 + i)));
+    c.fillStyle = i % 3 ? "#f4a9b8" : "#ffd9df";
+    c.beginPath(); c.moveTo(0, r); c.quadraticCurveTo(-r * 1.2, -r * 0.3, -r * 0.25, -r);
+    c.lineTo(0, -r * 0.6); c.lineTo(r * 0.25, -r); c.quadraticCurveTo(r * 1.2, -r * 0.3, 0, r); c.fill();
+    c.restore();
+  }
+}
+
 function startFlight() {
   const cv = document.createElement("canvas");
   cv.setAttribute("role", "img");
@@ -442,7 +460,13 @@ function startFlight() {
       oval(x, hz + U * 0.1 + (i % 4) * H * 0.09 + (1 - over) * H, U * 0.24, U * 0.07, `rgba(255,${225 - (i % 4) * 8},215,.55)`);
     }
 
+    // 雲海に映る朝日のきらめき
+    for (let i = 0; sun > 0 && i < 20; i++) {
+      const w = U * (0.06 + i * 0.014) * (0.7 + 0.3 * Math.sin(t * 3 + i * 2));
+      oval(sx + Math.sin(t * 1.7 + i) * U * 0.03, hz + (i + 1) * (H - hz) / 22, w, 2 + i * 0.12, `rgba(255,240,175,${0.7 * sun})`);
+    }
     g.restore();
+    petals(g, W, H, t, 0, 26, U * 0.012); // 奥の花びら
     // 飛行中の風と、自分の翼
     const fly = 1 - ease(10.5, 12);
     g.strokeStyle = `rgba(255,255,255,${0.3 * fly})`; g.lineWidth = 2;
@@ -464,24 +488,33 @@ function startFlight() {
     // フィナーレ
     const fin = ease(12.5, 13.5);
     if (k > 12.5) {
+      const dusk = g.createLinearGradient(0, 0, 0, H * 0.55); // 花火が映えるように上空を濃くする
+      dusk.addColorStop(0, `rgba(18,16,62,${0.8 * fin})`); dusk.addColorStop(1, "rgba(18,16,62,0)");
+      g.fillStyle = dusk; g.fillRect(0, 0, W, H * 0.55);
       for (let i = 0; i < 5; i++) wings(((t * 90 + i * W / 4) % (W + 160)) - 80, H * (0.08 + (i % 3) * 0.07), U * 0.09, i, "#fff");
       oval(sx, H * 1.08, W * 1.2, H * 0.3, "#3f6355"); // 羊が全部丘に乗る高さ
       const rise = (1 - ease(12.5, 13.8)) * H * 0.4;
       [-0.36, 0.36, -0.18, 0.18, 0].forEach((p, i) => sheep(sx + p * U * 1.15, H * 0.82 + rise + (i < 2 ? -U * 0.04 : U * 0.03), U * (i === 4 ? 0.13 : 0.085), i * 1.3));
 
       if (t > nextFire) {
-        nextFire = t + 0.35;
-        const x = W * (0.1 + Math.random() * 0.8), y = H * (0.08 + Math.random() * 0.45), hue = Math.random() * 360;
-        for (let i = 0; i < 46; i++) {
-          const a = i / 46 * 6.283, v = U * (0.2 + Math.random() * 0.25);
-          sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4, c: `hsl(${hue},95%,70%)` });
+        nextFire = t + 0.28;
+        const x = W * (0.08 + Math.random() * 0.84), y = H * (0.08 + Math.random() * 0.5);
+        const type = Math.floor(Math.random() * 3); // 0:牡丹 1:二重の輪 2:しだれ柳
+        const hue = type === 2 ? 45 : Math.random() * 360;
+        for (let i = 0; i < 56; i++) {
+          const a = i / 56 * 6.283 * (type === 1 ? 2 : 1);
+          const v = U * (type === 1 ? (i < 28 ? 0.45 : 0.24) : type === 2 ? 0.12 + Math.random() * 0.22 : 0.2 + Math.random() * 0.32);
+          const life = type === 2 ? 2.3 : 1.4;
+          sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, c: `hsl(${(hue + (type === 1 && i >= 28 ? 140 : 0)) % 360},95%,68%)` });
         }
       }
     }
     sparks = sparks.filter(p => (p.life -= dt) > 0);
+    g.lineCap = "round"; g.lineWidth = 3;
     for (const p of sparks) {
-      p.vy += U * 0.18 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      g.globalAlpha = Math.min(1, p.life); oval(p.x, p.y, 2.8, 2.8, p.c);
+      p.vy += U * 0.18 * dt; p.vx *= 1 - dt * 0.6; p.vy *= 1 - dt * 0.6; p.x += p.vx * dt; p.y += p.vy * dt;
+      g.globalAlpha = Math.min(1, p.life); g.strokeStyle = p.c;
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.09, p.y - p.vy * 0.09 - 1); g.stroke();
     }
     g.globalAlpha = fin;
     if (fin > 0) {
@@ -498,6 +531,7 @@ function startFlight() {
     }
     g.globalAlpha = 1;
 
+    petals(g, W, H, t, 26, 34, U * 0.028); // 手前の花びら
     if (k > 20 && !done) {
       done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none";
       celebrate(width * 0.5, height * 0.3);
