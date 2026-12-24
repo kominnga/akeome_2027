@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700;900&family=DM+Serif+Display&display=swap');
+
+:root {
+  --ink: #263b38;
+  --red: #b83b32;
+  --gold: #b58b4c;
+  --paper: #f7ead6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  background: #e7d5bb;
+  font-family: "Noto Serif JP", serif;
+}
+#celebration {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+.poster {
+  position: relative;
+  isolation: isolate;
+  width: min( min(92vw, 760px), calc(88svh * .72) );
+  height: min(88svh, 1050px);
+  min-height: 570px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 37%, #fff7e8 0, transparent 46%),
+    linear-gradient(145deg, #fff5e4, var(--paper) 65%, #eddbc0);
+  box-shadow: 0 28px 90px #4b342b35;
+  border: 1px solid #fff9;
+}
+.paper-grain {
+  position: absolute; inset: 0; z-index: -1; opacity: .22; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+}
+/* 太陽:位置は .sun、演出は中の各レイヤー */
+.sun {
+  position: absolute;
+  width: 47%; aspect-ratio: 1;
+  top: 16%; left: 26.5%;
+  pointer-events: none;
+}
+.sun-glow, .sun-ring, .sun-disc {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+}
+/* 光の広がり */
+.sun-glow {
+  inset: -45%;
+  background: radial-gradient(circle, #f3a64f80 30%, #f7c46c40 48%, transparent 70%);
+  animation: sun-glow 9s ease-in-out infinite;
+}
+/* 光輪の脈動(3本を時間差で) */
+.sun-ring {
+  border: 1.5px solid #c9853f;
+  box-shadow: 0 0 12px #f0b45a80;
+  opacity: 0;
+  animation: sun-ring 7.5s ease-out infinite;
+}
+.sun-ring:nth-of-type(3) { animation-delay: -2.5s; }
+.sun-ring:nth-of-type(4) { animation-delay: -5s; }
+.sun-disc {
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, #d85d42, #bd3e34);
+  box-shadow: 0 0 0 13px #bd3e3410, 0 0 0 27px #bd3e3408;
+  animation: sun-breathe 7s ease-in-out infinite;
+}
+/* 表面を横切る光 */
+.sun-disc::after {
+  content: "";
+  position: absolute; inset: -20%;
+  background: linear-gradient(110deg, transparent 38%, #ffd99a30 45%, #fff1cc66 50%, #ffd99a30 55%, transparent 62%);
+  transform: translateX(-100%);
+  animation: sun-sheen 8s ease-in-out infinite;
+}
+.masthead {
+  position: absolute; top: 5.2%; left: 8%; right: 8%;
+  display: flex; justify-content: space-between; align-items: center;
+  color: #7b7968; font-size: clamp(8px, 1.2vw, 11px);
+  letter-spacing: .18em;
+}
+.small-en { font-family: "DM Serif Display", serif; }
+.edition { letter-spacing: .22em; }
+.main-copy {
+  position: absolute; z-index: 3; top: 14%; left: 0; width: 100%;
+  text-align: center;
+}
+.top-mark {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  color: #f8e8ca; font-size: clamp(10px, 1.6vw, 14px); letter-spacing: .32em;
+  text-shadow: 0 1px 5px #842c24;
+}
+.top-mark span { width: 25px; height: 1px; background: #f8e8ca; }
+.year {
+  margin-top: 10px;
+  color: #fff0d1;
+  font: clamp(62px, 11vw, 100px)/1 "DM Serif Display", serif;
+  letter-spacing: .035em;
+  text-shadow: 0 3px 0 #a83b32, 0 8px 25px #69251d55;
+}
+h1 {
+  margin: 13px 0 0;
+  color: #fff6e4;
+  font-size: clamp(25px, 5vw, 43px);
+  line-height: 1.55;
+  letter-spacing: .16em;
+  font-weight: 600;
+  text-shadow: 0 2px 7px #762a2555;
+}
+h1 em { color: #ffe4b2; font-style: normal; }
+.wish {
+  margin: 15px 0 0;
+  color: #fff0d9;
+  font-size: clamp(10px, 1.65vw, 14px);
+  line-height: 2.2;
+  letter-spacing: .1em;
+  text-shadow: 0 1px 5px #762a2555;
+}
+.seal {
+  position: absolute; top: 88%; right: 13%;
+  width: 43px; height: 55px; display: grid; place-content: center;
+  color: #fff1d9; background: #b83b32;
+  font-size: 17px; line-height: 1.1; letter-spacing: .1em;
+  transform: rotate(8deg);
+  box-shadow: 2px 3px 0 #7f2924;
+}
+.fuji {
+  position: absolute; z-index: 2; bottom: 13%; left: 0; width: 100%; height: 34%;
+}
+.mountain {
+  position: absolute; bottom: 0; left: 9%; width: 82%; height: 100%;
+  background: linear-gradient(160deg, #526b65, #263f3c 75%);
+  clip-path: polygon(0 100%, 36% 31%, 44% 39%, 50% 0, 57% 35%, 65% 27%, 100% 100%);
+}
+.snow {
+  position: absolute; left: 43%; top: 0; width: 18%; height: 42%;
+  background: #fff0d7;
+  clip-path: polygon(50% 0, 100% 100%, 70% 78%, 54% 92%, 37% 69%, 0 100%);
+}
+.reflection {
+  position: absolute; bottom: -20%; left: 18%; width: 64%; height: 30%;
+  background: linear-gradient(#b18a60aa, transparent);
+  filter: blur(14px); border-radius: 50%;
+}
+.vertical-copy {
+  position: absolute; z-index: 3; top: 34%; left: 5%;
+  display: flex; gap: 12px; color: #a83b32;
+  writing-mode: vertical-rl; font-size: clamp(10px, 1.5vw, 13px);
+  letter-spacing: .3em;
+}
+.vertical-copy span:last-child { margin-top: 34px; color: #9d8359; }
+.flower {
+  position: absolute; z-index: 4; width: 90px; height: 90px;
+  animation: flower-sway 6s ease-in-out infinite;
+}
+.flower-left { left: -18px; bottom: 9%; transform: scale(1.2) rotate(-12deg); }
+.flower-right { right: -18px; bottom: 23%; transform: scale(.9) rotate(12deg); animation-delay: -2s; }
+.flower i {
+  position: absolute; left: 35px; top: 5px; width: 23px; height: 43px;
+  border-radius: 60% 60% 48% 48%;
+  transform-origin: 50% 40px;
+  background: linear-gradient(#f8c6b3, #d86e64);
+  box-shadow: inset 0 0 5px #fff8;
+}
+.flower i:nth-child(1) { transform: rotate(0deg); }
+.flower i:nth-child(2) { transform: rotate(72deg); }
+.flower i:nth-child(3) { transform: rotate(144deg); }
+.flower i:nth-child(4) { transform: rotate(216deg); }
+.flower i:nth-child(5) { transform: rotate(288deg); }
+.flower b {
+  position: absolute; left: 43px; top: 36px; width: 13px; height: 13px;
+  border-radius: 50%; background: #f4d58a; box-shadow: 0 0 8px #fff8;
+}
+.bottom-line {
+  position: absolute; z-index: 4; bottom: 3.4%; left: 8%; right: 8%;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  color: #63736a; font-size: clamp(8px, 1.25vw, 11px); letter-spacing: .18em;
+}
+.bottom-line strong {
+  color: #a83b32; font: 15px "DM Serif Display", serif; letter-spacing: .24em;
+}
+#celebrate {
+  position: absolute; z-index: 7; right: 18px; top: 15px;
+  border: 1px solid #b88a5a66; border-radius: 30px;
+  background: #fff8ebbb; color: #8b4b3e;
+  padding: 8px 13px; font: 11px "Noto Serif JP", serif;
+  cursor: pointer; transition: transform .2s, background .2s;
+}
+#celebrate:hover { transform: translateY(-2px); background: #fff; }
+@keyframes sun-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes sun-glow { 0%,100% { transform: scale(.92); opacity: .65; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes sun-ring { 0% { transform: scale(1); opacity: 0; } 15% { opacity: .55; } 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes sun-sheen { 0% { transform: translateX(-100%); } 60%,100% { transform: translateX(100%); } }
+@keyframes flower-sway { 0%,100% { rotate: -3deg; } 50% { rotate: 4deg; } }
+@media (max-width: 520px) {
+  .poster { width: 100vw; height: 100svh; min-height: 0; border: 0; }
+  .sun { top: 18%; width: 62%; left: 19%; }
+  .main-copy { top: 18%; }
+  .year { font-size: clamp(65px, 17vw, 90px); }
+  h1 { font-size: clamp(26px, 7vw, 36px); }
+  .fuji { height: 31%; bottom: 15%; }
+  .vertical-copy { left: 3%; top: 40%; }
+  .flower-left { transform: scale(.9) rotate(-12deg); left: -28px; }
+  .flower-right { transform: scale(.75) rotate(12deg); right: -30px; }
+  .seal { right: 9%; }
+  #celebrate { top: auto; bottom: 10%; right: 12px; }
+}
+
+/* はがきページ:番号バーとメッセージ */
+.code-bar { position: absolute; z-index: 6; bottom: 11%; left: 50%; translate: -50% 0; width: min(76%, 320px); display: flex; gap: 6px; }
+.code-bar input { flex: 1; min-width: 0; padding: 9px 14px; font: 16px "Noto Serif JP", serif; color: var(--ink); background: #fff8ebf0; border: 1px solid var(--gold); border-radius: 30px; }
+.code-bar button, .letter button { padding: 8px 18px; font: 13px "Noto Serif JP", serif; color: #fff6e4; background: var(--red); border: 0; border-radius: 30px; cursor: pointer; }
+#codeError { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0 0 4px; text-align: center; font-size: 12px; color: #fff6e4; text-shadow: 0 1px 4px #000; }
+.letter { position: absolute; z-index: 8; inset: 14% 8%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 22px; overflow-y: auto; background: #fffaf0; border: 3px double var(--gold); box-shadow: 0 20px 60px #0006; text-align: center; }
+.letter[hidden] { display: none; }
+.letter h2 { margin: auto 0 0; font-size: 20px; color: var(--red); }
+.letter p { margin: 0 0 auto; font-size: 15px; line-height: 2.1; white-space: pre-wrap; }
+@media (max-width: 520px) { #celebrate { bottom: 17%; } }
+
+
+/* スマホ:タップの反応と横向き */
+body { -webkit-tap-highlight-color: transparent; }
+canvas { -webkit-user-select: none; user-select: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  body { overflow-y: auto; }
+  .poster { width: min(92vw, 440px); height: 660px; min-height: 660px; }
+}
+/* スマホ:挨拶文が太陽に収まるようにする */
+@media (max-width: 520px) {
+  .sun { width: 76%; left: 12%; top: 17%; }
+  .wish { margin-top: 8px; line-height: 2; }
+}
+@media (max-width: 520px) and (max-height: 700px) {
+  .year { font-size: 58px; margin-top: 4px; }
+  h1 { font-size: 24px; line-height: 1.45; margin-top: 6px; }
+  .wish { font-size: 10px; margin-top: 4px; }
+  .code-bar { bottom: 13%; }
+  #celebrate { bottom: 21%; }
+}
+/* 雪を山の形にぴったり合わせる */
+.snow { left: 9%; width: 82%; height: 100%; clip-path: polygon(50% 0, 57% 35%, 54% 29%, 51.5% 38%, 48% 28%, 44% 39%); }
