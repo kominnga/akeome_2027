@@ -275,3 +275,19 @@ h1 { margin-top: calc(var(--d) * .02); font-size: calc(var(--d) * .085); line-he
 .code-bar { bottom: 14.5%; }
 #celebrate { bottom: 23%; }
 .vertical-copy { flex-direction: column; gap: 8px; } /* 2列に並べる */
+
+/* 筆で書くように現れる文字(映像が終わると始まる) */
+.top-mark, h1 span, h1 em { display: inline-block; }
+.top-mark { display: flex; }
+.reveal .top-mark { animation: brush 1.4s .8s ease-in-out both; }
+.reveal h1 span { animation: brush 1.3s 2.2s ease-in-out both; }
+.reveal h1 em { animation: brush 1.3s 3.5s ease-in-out both; }
+@keyframes brush { from { clip-path: inset(-20% 100% -20% 0); filter: blur(2px); } to { clip-path: inset(-20% -10% -20% 0); filter: blur(0); } }
+/* おみくじ */
+#omikuji-open { position: absolute; z-index: 7; left: 50%; bottom: 23%; transform: translateX(-50%); white-space: nowrap; padding: 9px 16px; border: 0; border-radius: 30px; background: var(--red); color: #fff6e4; font: 12px "Noto Serif JP", serif; cursor: pointer; }
+#omikuji { width: min(82vw, 340px); padding: 28px 22px; text-align: center; border: 3px double var(--gold); background: var(--paper); color: var(--ink); font-family: "Noto Serif JP", serif; }
+#omikuji::backdrop { background: #1a1010aa; }
+#omikuji h2 { margin: 0 0 12px; font-size: 40px; color: var(--red); }
+#omikuji p { line-height: 2; }
+#omikuji button { padding: 8px 20px; border: 0; border-radius: 20px; background: var(--red); color: #fff; }
+.seal { cursor: pointer; }

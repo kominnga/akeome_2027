@@ -4,7 +4,7 @@ const button = document.getElementById("celebrate");
 let width = 0, height = 0, ratio = 1, bits = [];
 
 function resize() {
-  ratio = Math.min(window.devicePixelRatio || 1, 2);
+  ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 600 ? 1.5 : 2);
   width = window.innerWidth;
   height = window.innerHeight;
   canvas.width = width * ratio;
@@ -35,6 +35,8 @@ function celebrate(x = width * 0.5, y = height * 0.34) {
 }
 
 function animate() {
+  const intro = document.querySelector("canvas[role=img]");
+  if (intro && intro.style.opacity !== "0") return requestAnimationFrame(animate);
   ctx.clearRect(0, 0, width, height);
   bits = bits.filter(bit => bit.life > 0);
   for (const bit of bits) {
@@ -98,8 +100,9 @@ function startFlight() {
   document.body.appendChild(cv);
   const g = cv.getContext("2d");
   let W, H, U, t = 0, k = 0, last = null, done = false, sparks = [], nextFire = 0;
+  let quality = innerWidth < 600 ? 1.5 : 2, frames = 0, spent = 0, slow = false;
   const fit = () => {
-    const r = Math.min(devicePixelRatio || 1, innerWidth < 600 ? 1.5 : 2); // スマホは軽くする
+    const r = Math.min(devicePixelRatio || 1, quality);
     W = innerWidth; H = innerHeight; U = Math.min(W, H * 0.7);
     cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
   };
@@ -193,7 +196,7 @@ function startFlight() {
   const windows = (x, y, w, h, c) => { for (let r = 1; r < 8; r++) for (let q = -1; q <= 1; q++) box(x + q * w * 0.28, y - r * h / 8.5, w * 0.14, h * 0.05, c); };
 
   function person(x, y, s, i, d) {
-    const dir = d === -1 ? -1 : typeof d === "object" ? 1 : i % 2 ? 1 : -1;
+    const dir = typeof d === "number" ? d : typeof d === "object" ? 1 : i % 2 ? 1 : -1;
     const move = Math.sin(t * 5 + i), bend = i % 3 === 0 ? Math.abs(move) * s * 0.18 : 0;
     g.strokeStyle = "#3a2a22"; g.lineWidth = s * 0.1; g.beginPath();
     g.moveTo(x - s * 0.15 - move * s * 0.08, y); g.lineTo(x, y - s * 0.4); g.lineTo(x + s * 0.15 + move * s * 0.08, y);
@@ -271,7 +274,7 @@ function startFlight() {
     palace(x, y, s) { for (const d of [-1, 0, 1]) { box(x + d * s, y, s * 0.8, s * (d ? 0.5 : 0.8), "#c4503a"); roof(x + d * s, y - s * (d ? 0.48 : 0.78), s * 1.15, s * 0.45, "#5a4a3a"); } },
     pond(x, y, s) { oval(x, y, s * 1.2, s * 0.25, "#7fb0c0"); oval(x + Math.sin(t) * s * 0.4, y, s * 0.3, s * 0.07, "#6b4a30"); },
     sakura(x, y, s, i) { box(x, y, s * 0.14, s * 0.8, "#4a3426"); for (const [a, b] of [[0, -1.3], [-0.4, -1], [0.4, -1]]) oval(x + a * s, y + b * s, s * 0.45, s * 0.4, "#f3b6c4"); for (let j = 0; j < 4; j++) oval(x + Math.sin(t + j + i) * s, y - s * 1.3 * (1 - (t * 0.3 + j / 4) % 1), s * 0.06, s * 0.04, "#ffd3dc"); },
-    rider(x, y, s, i) { const m = Math.sin(t * 8 + i) * s * 0.1; oval(x, y - s * 0.55, s * 0.55, s * 0.25, "#6b4630"); oval(x + s * 0.55, y - s * 0.85, s * 0.18, s * 0.25, "#6b4630", 0.5); for (const a of [-0.35, -0.15, 0.2, 0.4]) box(x + a * s + (a > 0 ? m : -m), y, s * 0.08, s * 0.45, "#4a2f20"); person(x, y - s * 0.55, s * 0.8, i); },
+    rider(x, y, s, i) { const m = Math.sin(t * 8 + i) * s * 0.1; oval(x, y - s * 0.55, s * 0.55, s * 0.25, "#6b4630"); oval(x + s * 0.55, y - s * 0.85, s * 0.18, s * 0.25, "#6b4630", 0.5); for (const a of [-0.35, -0.15, 0.2, 0.4]) box(x + a * s + (a > 0 ? m : -m), y, s * 0.08, s * 0.45, "#4a2f20"); person(x, y - s * 0.55, s * 0.8, i, 1); },
     flag(x, y, s, i) { box(x, y, s * 0.06, s * 1.6, "#3a2a22"); box(x + s * 0.25 + Math.sin(t * 3 + i) * s * 0.04, y - s * 0.7, s * 0.45, s * 0.9, i % 2 ? "#b83b32" : "#f4f1ee"); },
     kinkaku(x, y, s) { painters.pond(x, y + s * 0.15, s * 1.3); for (let j = 0; j < 3; j++) { const w = s * (1.5 - j * 0.35); box(x, y - j * s * 0.5, w, s * 0.35, "#e6b93f"); roof(x, y - j * s * 0.5 - s * 0.33, w * 1.45, s * 0.22, "#6a5a2e"); } oval(x, y - s * 1.65, s * 0.12, s * 0.1, "#ffd86a"); },
     castle(x, y, s) { roof(x, y, s * 2.2, s * 0.6, "#8d8a80"); for (let j = 0; j < 4; j++) { const w = s * (1.4 - j * 0.27), b = y - s * 0.6 - j * s * 0.48; box(x, b, w, s * 0.32, "#f4f1ea"); roof(x, b - s * 0.3, w * 1.45, s * 0.24, "#3f4750"); } },
@@ -310,10 +313,10 @@ function startFlight() {
     for (const o of things) {
       const z = o.d - d;
       if (z > 0.6 && z < 14) {
-        const size = U * 0.22 * o.big * (H > W ? 1.7 : 1) / z; // 縦長画面は大きく描く
+        const size = Math.min(W, H * 0.6) * 0.37 * o.big / z;
         const X = o.move === "walk" ? o.x + Math.sin(t * 1.4 + o.i) * 0.3 : o.move === "clash" ? o.x * (0.6 + 0.4 * Math.cos(t * 3)) : o.move === "drive" ? o.x + Math.sin(t * 0.8 + o.i) * 0.8 : o.move === "shake" ? o.x + Math.sin(t * 30 + o.i) * 0.04 : o.x;
         const face = o.move === "walk" ? Math.sign(Math.cos(t * 1.4 + o.i)) : o.move === "clash" ? -Math.sign(o.x) : o.move === "drive" ? Math.sign(Math.cos(t * 0.8 + o.i)) * (o.kind === "train" ? -1 : 1) : o.i % 2 ? 1 : -1;
-        const px = W / 2 + (X - camX) * U * 0.75 / z;
+        const px = W / 2 + (X - camX) * W * 0.75 / z;
         g.save();
         if (face < 0 && ["person", "rider", "dog", "deer", "ship", "train", "tram", "bullet"].includes(o.kind)) { g.translate(px * 2, 0); g.scale(-1, 1); }
         const lift = o.move === "jump" ? Math.abs(Math.sin(t * 6 + o.i)) * size * 0.4 : 0;
@@ -393,8 +396,32 @@ function startFlight() {
     ring(x, y, s) { g.strokeStyle = "#c89458"; g.lineWidth = s * 0.22; g.beginPath(); g.ellipse(x, y - s * 0.35, s, s * 0.45, 0, 0, 7); g.stroke(); }
   });
 
+  const skip = document.createElement("button");
+  skip.id = "skip-intro"; skip.type = "button"; skip.textContent = "スキップ";
+  skip.style.cssText = "position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom, 0px));z-index:21;padding:7px 12px;border:1px solid #fff8;border-radius:20px;background:#0007;color:#fff;font:12px sans-serif;cursor:pointer";
+  skip.addEventListener("pointerdown", e => e.stopPropagation());
+  skip.addEventListener("click", () => finish());
+  document.body.appendChild(skip);
+  // はがきページへ切り替える(映像の終わり・スキップ共通)
+  function finish() {
+    if (done) return;
+    done = true; skip.remove();
+    document.body.classList.add("reveal"); cv.style.opacity = 0; cv.style.pointerEvents = "none";
+    celebrate(width * 0.5, height * 0.3);
+    setTimeout(() => { removeEventListener("resize", fit); cv.remove(); }, 1900);
+  }
+
   function draw(now) {
-    const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
+    const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1); // 遅い端末でも間延びしにくい
+    // 30コマごとに速さを測り、重ければ解像度などを一段下げる
+    if (last !== null && now - last < 500) { spent += now - last; frames++; }
+    if (frames === 30) {
+      if (spent / frames > 28) {
+        if (quality > 1) { quality = Math.max(1, Math.min(quality, devicePixelRatio || 1) - 0.25); fit(); }
+        else slow = true;
+      }
+      frames = spent = 0;
+    }
     last = now; t += dt;
     k = t < 3 ? t : t < 80 ? 3 : t - 77; // 3〜80秒は歴史の旅
     const dawn = ease(6, 12), sea = 1 - ease(5, 7.5), climb = ease(3, 9), over = ease(8, 11);
@@ -480,9 +507,11 @@ function startFlight() {
     if (t * 3 >= 10.5 && ERAS[n]) {
       g.globalAlpha = clamp(Math.min(at - n, n + 1 - at) * 5);
       g.font = `900 ${U * 0.1}px "Noto Serif JP", serif`; g.textAlign = "center"; g.fillStyle = "#fff3d6";
-      g.shadowColor = "#000c"; g.shadowBlur = 12; g.fillText(ERAS[n][0] + "時代", W / 2, H * 0.11);
+      g.shadowColor = "#000c"; g.shadowBlur = slow ? 0 : 12; g.lineJoin = "round"; g.strokeStyle = "#1a1020"; g.lineWidth = U * 0.018;
+      g.strokeText(ERAS[n][0] + "時代", W / 2, H * 0.11);
+      g.fillText(ERAS[n][0] + "時代", W / 2, H * 0.11);
       const line = EVENTS[n][at - n < 0.5 ? 0 : 1];
-      g.font = `600 ${U * 0.052}px "Noto Serif JP", serif`; g.fillText(line, W / 2, H * 0.17, U * 0.96);
+      g.font = `600 ${U * 0.052}px "Noto Serif JP", serif`; g.lineWidth = U * 0.012; g.strokeText(line, W / 2, H * 0.17, U * 0.96); g.fillText(line, W / 2, H * 0.17, U * 0.96);
       g.shadowBlur = 0; g.globalAlpha = 1;
     }
     // フィナーレ
@@ -501,7 +530,7 @@ function startFlight() {
         const x = W * (0.08 + Math.random() * 0.84), y = H * (0.08 + Math.random() * 0.5);
         const type = Math.floor(Math.random() * 3); // 0:牡丹 1:二重の輪 2:しだれ柳
         const hue = type === 2 ? 45 : Math.random() * 360;
-        for (let i = 0; i < 56; i++) {
+        for (let i = 0; i < 56; i += slow ? 2 : 1) {
           const a = i / 56 * 6.283 * (type === 1 ? 2 : 1);
           const v = U * (type === 1 ? (i < 28 ? 0.45 : 0.24) : type === 2 ? 0.12 + Math.random() * 0.22 : 0.2 + Math.random() * 0.32);
           const life = type === 2 ? 2.3 : 1.4;
@@ -521,7 +550,7 @@ function startFlight() {
       const pop = 1 + (1 - fin) * 0.6 + Math.sin(t * 4) * 0.02;
       g.save(); g.translate(sx, H * 0.53); g.scale(pop, pop);
       g.textAlign = "center"; g.lineJoin = "round";
-      g.shadowColor = "#ffd36a"; g.shadowBlur = 24;
+      g.shadowColor = "#ffd36a"; g.shadowBlur = slow ? 0 : 24;
       [["2027", -U * 0.27], ["あけまして", -U * 0.08], ["おめでとう！！！", U * 0.09]].forEach(([s, y]) => {
         g.font = `900 ${U * 0.14}px "Noto Serif JP", serif`;
         g.lineWidth = U * 0.022; g.strokeStyle = "#a8262a"; g.strokeText(s, 0, y, W * 0.9);
@@ -532,11 +561,7 @@ function startFlight() {
     g.globalAlpha = 1;
 
     petals(g, W, H, t, 26, 34, U * 0.028); // 手前の花びら
-    if (k > 20 && !done) {
-      done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none";
-      celebrate(width * 0.5, height * 0.3);
-      setTimeout(() => { removeEventListener("resize", fit); cv.remove(); }, 1900);
-    }
+    if (k > 20) finish();
     if (cv.isConnected) requestAnimationFrame(draw);
   }
   // 映像中のタップでは何も起きない(下の紙吹雪にも伝えない)
@@ -564,3 +589,30 @@ if (codeForm) {
   document.getElementById("letterClose").addEventListener("click", () => { letter.hidden = true; input.value = ""; });
 }
 
+
+/* ===== おみくじ ===== */
+const FORTUNES = [
+  ["大吉", "新しい挑戦が大きく実る一年。思い切って一歩を。"],
+  ["中吉", "うれしいご縁に恵まれそう。笑顔を大切に。"],
+  ["小吉", "小さな幸せがこつこつ積み重なる一年。"],
+  ["吉", "落ち着いて進めば、道は自然と開けます。"],
+  ["末吉", "春から少しずつ運気が上向きます。焦らずに。"]
+];
+document.getElementById("omikuji-open").addEventListener("click", () => {
+  const [rank, text] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+  const box = document.getElementById("omikuji");
+  box.querySelector("h2").textContent = rank;
+  box.querySelector("p").textContent = text;
+  box.showModal();
+  if (rank === "大吉") celebrate();
+});
+
+/* ===== 隠し演出:「賀正」を続けて3回タップ ===== */
+let sealTaps = 0, sealTimer;
+document.querySelector(".seal").addEventListener("click", () => {
+  clearTimeout(sealTimer);
+  sealTimer = setTimeout(() => { sealTaps = 0; }, 1200);
+  if (++sealTaps < 3) return;
+  sealTaps = 0;
+  for (let i = 0; i < 6; i++) setTimeout(() => celebrate(width * (0.15 + Math.random() * 0.7), height * (0.15 + Math.random() * 0.45)), i * 280);
+});

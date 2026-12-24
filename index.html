@@ -32,7 +32,7 @@
     <section class="main-copy">
       <div class="top-mark"><span></span> 謹 賀 新 年 <span></span></div>
       <div class="year">2027</div>
-      <h1>あけまして<br><em>おめでとう</em></h1>
+      <h1><span>あけまして</span><br><em>おめでとう</em></h1>
       <p class="wish">新しい一年が、明るい希望と<br>たくさんの笑顔で満ちますように。</p>
       <div class="seal">賀<br>正</div>
     </section>
@@ -69,7 +69,13 @@
     </div>
 
     <button id="celebrate" type="button" aria-label="お祝いの紙吹雪を飛ばす">✦ お祝いする</button>
+    <button id="omikuji-open" type="button">⛩ おみくじを引く</button>
   </main>
+
+  <dialog id="omikuji">
+    <h2></h2><p></p>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
 
   <script src="messages.js"></script>
   <script src="script.js"></script>
